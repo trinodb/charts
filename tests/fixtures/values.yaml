@@ -5,7 +5,7 @@ postgres:
   enabled: false
   image:
     repository: postgres
-    tag: 18-alpine
+    tag: 19-alpine
     pullPolicy: IfNotPresent
   # Short, release-independent name: both charts' test values and test hooks
   # address the database by this name inside the test namespace.
