@@ -404,3 +404,15 @@ catalogs:
   tpch: |
     connector.name=tpch
     tpch.splits-per-node=4
+
+# exercises both forms of extraManifests, a templated string and a plain object
+extraManifests:
+  - |
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: {{ .Release.Name }}-extra-string
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: extra-object
