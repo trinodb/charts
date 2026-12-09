@@ -75,7 +75,7 @@ A Helm chart for Trino Gateway
   Startup command for Trino Gateway process. Add additional Java options and other modifications as desired.
 * `service` - object, default: `{"annotations":{},"ports":[{"name":"gateway","protocol":"TCP"}],"type":"ClusterIP"}`  
 
-  Service for accessing the gateway. The contents of this dictionary are used  for the [service spec](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport). The `port` and `targetPort` of the first element of the ports list will automatically be set to the value of `config.serverConfig."http-server.http[s].port"`. If both https and http ports are defined the https port is used. In this case, an additional service for the http port must be configured manually. Additional ports, such as for JMX or a Java Agent can be configured by adding elements to the ports list. The selector is also automatically configured. All other values are passed through as is.  Example configuration for exposing both https and http:
+  Service for accessing the gateway. The contents of this dictionary are used  for the [service spec](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport). The `port` and `targetPort` of the first element of the ports list will automatically be set to the value of `config.serverConfig."http-server.http[s].port"`. If both https and http ports are defined the https port is used. In this case, an additional service for the http port must be configured manually. In that case the Ingress and the HTTPRoute send traffic to the http port, so the chart fails to render when either is enabled and the ports list lacks the http port. Additional ports, such as for JMX or a Java Agent can be configured by adding elements to the ports list. The selector is also automatically configured. All other values are passed through as is.  Example configuration for exposing both https and http:
   ```yaml
    service:
      type: NodePort
@@ -124,6 +124,7 @@ A Helm chart for Trino Gateway
   > - Requires a Gateway resource to be configured separately
   > - Like the Ingress, the route sends traffic to the http port when both
   >   http and https are enabled, which then has to be added to `service.ports`
+  >   for the chart to render
   > - When only https is enabled, the route sends traffic to the https port.
   >   The Gateway API controller then needs a
   >   [BackendTLSPolicy](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/)
