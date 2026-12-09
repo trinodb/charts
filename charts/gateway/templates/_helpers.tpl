@@ -87,11 +87,24 @@ set explicitly.
 {{/*
 The port that the Ingress and the HTTPRoute send traffic to. The plain http
 listener wins when both are enabled, so that TLS can end at the ingress or
-Gateway API controller.
+Gateway API controller. The service then exposes the https port as its first
+port, so the http port has to be one of the ports after it.
 */}}
 {{- define "trino-gateway.routedPort" -}}
 {{- if index .Values "config" "serverConfig" "http-server.http.enabled" }}
-{{- include "trino-gateway.httpPort" . }}
+{{- $port := include "trino-gateway.httpPort" . }}
+{{- if index .Values "config" "serverConfig" "http-server.https.enabled" }}
+{{- $exposed := false }}
+{{- range .Values.service.ports | default list | rest }}
+{{- if eq (int .port) (int $port) }}
+{{- $exposed = true }}
+{{- end }}
+{{- end }}
+{{- if not $exposed }}
+{{- fail (printf "Error: With http and https both enabled, the Ingress and the HTTPRoute send traffic to http port %s, which must be exposed as port %s in service.ports!" $port $port) }}
+{{- end }}
+{{- end }}
+{{- $port }}
 {{- else if index .Values "config" "serverConfig" "http-server.https.enabled" }}
 {{- include "trino-gateway.httpsPort" . }}
 {{- else }}
