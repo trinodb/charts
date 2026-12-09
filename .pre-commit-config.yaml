@@ -7,9 +7,11 @@ repos:
     - --markdown-linebreak-ext=md
   - id: end-of-file-fixer
 - repo: https://github.com/norwoodj/helm-docs
-  rev:  v1.14.2
+  rev:  v1.15.1
   hooks:
   - id: helm-docs-container
+    # the hook runs the latest image whatever rev says, so pin it to match rev
+    entry: jnorwood/helm-docs:v1.15.1
     args:
     - --chart-search-root=charts
     - --document-dependency-values
