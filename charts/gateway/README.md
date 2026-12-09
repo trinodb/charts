@@ -61,6 +61,15 @@ A Helm chart for Trino Gateway
 * `config.dataStore.password` - string, default: `"mysecretpassword"`
 * `config.dataStore.driver` - string, default: `"org.postgresql.Driver"`
 * `config.clusterStatsConfiguration.monitorType` - string, default: `"INFO_API"`
+* `configSecret` - string, default: `""`  
+
+  Name of an existing Secret that holds the whole Trino Gateway configuration in a `config.yaml` key. When set, the chart mounts that Secret instead of creating one from `config`.
+  > [!NOTE]
+  > - The chart still reads the `http-server.http.*` and `http-server.https.*`
+  >   entries of `config.serverConfig` to set the container ports, probes and
+  >   Service, so they have to match the Secret
+  > - Pods are not restarted when the Secret changes, since the chart cannot
+  >   see its contents
 * `command` - list, default: `["java","-XX:MinRAMPercentage=80.0","-XX:MaxRAMPercentage=80.0","-jar","/usr/lib/trino-gateway/gateway-ha-jar-with-dependencies.jar","/etc/trino-gateway/config.yaml"]`  
 
   Startup command for Trino Gateway process. Add additional Java options and other modifications as desired.
@@ -166,6 +175,7 @@ A Helm chart for Trino Gateway
   By default, all pods will have the `checksum/trino-gateway-config` annotation with the
   checksum of the current configuration file. This is used to trigger a rolling update of the deployment when the
   configuration changes. This behaviour can be disabled by manually setting this annotation to a fixed constant.
+  The annotation is not added when `configSecret` is set.
   Example:
   ```yaml
    podAnnotations:
