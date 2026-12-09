@@ -30,7 +30,13 @@ spec:
   containers:
     - name: cli
       image: {{ include "trino.image" . }}
-      command: ['trino']
+      # The coordinator can be ready before any node is registered to run
+      # queries, so retry for a minute instead of failing on the first attempt.
+      command:
+        - /bin/bash
+        - -c
+        - until trino "$@"; do (( SECONDS < 60 )) || exit 1; done
+        - --
       args:
     {{- if .Values.server.config.https.enabled }}
       # port must match coordinator.additionalExposedPorts
