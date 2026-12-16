@@ -4,6 +4,6 @@ dependencies:
   version: 94.6.0
 - name: keda
   repository: https://kedacore.github.io/charts
-  version: 2.21.1
-digest: sha256:adb451ff3914ca880b0b8dbdb45519277dd61c93f55697aff4fc1f9c345b382a
-generated: "2026-12-09T20:20:03.282317084Z"
+  version: 2.21.2
+digest: sha256:0ef26849020f7c5c4ffb61cb39e279c65814c02f916331fdaf19daa7517116e6
+generated: "2026-12-16T12:53:24.572077366Z"
