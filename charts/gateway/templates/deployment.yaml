@@ -10,6 +10,19 @@
   {{- fail "Error: Either https or http must be enabled in serverConfig!" }}
 {{- end }}
 
+{{- $command := .Values.command }}
+{{- if .Values.additionalJVMConfig }}
+  {{- if not (has "-jar" $command) }}
+    {{- fail "additionalJVMConfig requires a separate -jar argument in command" }}
+  {{- end }}
+  {{- range $i, $arg := $command }}
+    {{- if eq $arg "-jar" }}
+      {{- $command = concat (slice $command 0 $i) $.Values.additionalJVMConfig (slice $command $i) }}
+      {{- break }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -61,7 +74,7 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
-            {{- toYaml .Values.command | nindent 12}}
+            {{- toYaml $command | nindent 12 }}
           envFrom:
             {{- toYaml .Values.envFrom | nindent 12}}
           ports:
