@@ -19,6 +19,9 @@ config:
   clusterStatsConfiguration:
     monitorType: INFO_API
 
+additionalJVMConfig:
+  - "-Duser.timezone=UTC"
+
 initContainers:
   - name: wait-for-service
     image: busybox:1.28

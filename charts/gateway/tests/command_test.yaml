@@ -1,0 +1,51 @@
+suite: Trino Gateway startup command
+templates:
+  - templates/deployment.yaml
+  - templates/secrets.yaml
+tests:
+  - it: inserts each JVM option after the default options and before -jar
+    template: templates/deployment.yaml
+    set:
+      additionalJVMConfig:
+        - "-Djavax.net.ssl.trustStore=/etc/gateway/truststore.jks"
+        - "-Dexample=a b"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value:
+            - java
+            - "-XX:MinRAMPercentage=80.0"
+            - "-XX:MaxRAMPercentage=80.0"
+            - "-Djavax.net.ssl.trustStore=/etc/gateway/truststore.jks"
+            - "-Dexample=a b"
+            - "-jar"
+            - /usr/lib/trino-gateway/gateway-ha-jar-with-dependencies.jar
+            - /etc/trino-gateway/config.yaml
+
+  - it: inserts options only before the first -jar in a custom command
+    template: templates/deployment.yaml
+    set:
+      command: [java, -jar, gateway.jar, -jar, other.jar]
+      additionalJVMConfig: ["-Xmx1g"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [java, -Xmx1g, -jar, gateway.jar, -jar, other.jar]
+
+  - it: leaves a shell command unchanged without additional JVM options
+    template: templates/deployment.yaml
+    set:
+      command: [sh, -c, "exec java -jar gateway.jar"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [sh, -c, "exec java -jar gateway.jar"]
+
+  - it: rejects additional JVM options when -jar is not a separate argument
+    template: templates/deployment.yaml
+    set:
+      command: [sh, -c, "exec java -jar gateway.jar"]
+      additionalJVMConfig: ["-Xmx1g"]
+    asserts:
+      - failedTemplate:
+          errorMessage: "additionalJVMConfig requires a separate -jar argument in command"

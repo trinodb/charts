@@ -72,7 +72,19 @@ A Helm chart for Trino Gateway
   >   see its contents
 * `command` - list, default: `["java","-XX:MinRAMPercentage=80.0","-XX:MaxRAMPercentage=80.0","-jar","/usr/lib/trino-gateway/gateway-ha-jar-with-dependencies.jar","/etc/trino-gateway/config.yaml"]`  
 
-  Startup command for Trino Gateway process. Add additional Java options and other modifications as desired.
+  Startup command for Trino Gateway. Use `additionalJVMConfig` to add JVM options without replacing the command.
+* `additionalJVMConfig` - list, default: `[]`  
+
+  JVM options inserted before the first `-jar` argument in `command`, one argument per list item. If you override `command`, it must contain `-jar` as a separate argument to use this setting.
+  Example using a Secret with a `TRUSTSTORE_PASSWORD` key:
+  ```yaml
+  envFrom:
+    - secretRef:
+        name: gateway-truststore
+  additionalJVMConfig:
+    - "-Djavax.net.ssl.trustStore=/etc/gateway/truststore.jks"
+    - "-Djavax.net.ssl.trustStorePassword=$(TRUSTSTORE_PASSWORD)"
+  ```
 * `service` - object, default: `{"annotations":{},"ports":[{"name":"gateway","protocol":"TCP"}],"type":"ClusterIP"}`  
 
   Service for accessing the gateway. The contents of this dictionary are used  for the [service spec](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport). The `port` and `targetPort` of the first element of the ports list will automatically be set to the value of `config.serverConfig."http-server.http[s].port"`. If both https and http ports are defined the https port is used. In this case, an additional service for the http port must be configured manually. In that case the Ingress and the HTTPRoute send traffic to the http port, so the chart fails to render when either is enabled and the ports list lacks the http port. Additional ports, such as for JMX or a Java Agent can be configured by adding elements to the ports list. The selector is also automatically configured. All other values are passed through as is.  Example configuration for exposing both https and http:
